@@ -1459,50 +1459,103 @@ html.dark .mt-seg-btn.active, html[data-theme="dark"] .mt-seg-btn.active { box-s
 .boot-loading .boot-hint { color: var(--text-3, #7a8699); font-size: 12.5px; max-width: 34ch; text-align: center; }
 .boot-error small { display: block; margin: 8px 0 14px; color: var(--text-3); }
 
-/* ===================== LOGIN SCREEN (Phase 2) ===================== */
-/* Fully themed via --login-* tokens: light theme = brand-blue gradient with a
-   white card; dark theme = near-black backdrop with a surface-2 card. */
+/* ===================== LOGIN SCREEN (Phase 2, real-product redesign) ===== */
+/* Split layout: branded marketing panel on the left, auth card on the right.
+   Fully themed via --login-* tokens; collapses to a single centered card on
+   narrow screens and follows the app's dark theme. */
 .login-screen { position: fixed; inset: 0; z-index: 200; display: none;
-  align-items: center; justify-content: center; padding: 24px;
-  background: var(--login-bg); }
+  align-items: stretch; justify-content: center; padding: 0;
+  background: var(--login-bg); overflow-y: auto; }
 body.show-login .login-screen { display: flex; }
 body.show-login .app-shell, body.show-login header.topbar, body.show-login .bottom-tabs { visibility: hidden; }
-.login-card { width: 100%; max-width: 380px; background: var(--login-card-bg); border-radius: 16px;
-  padding: 28px 26px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
-.login-brand { text-align: center; margin-bottom: 18px; }
-.login-brand .org-avatar { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 12px;
+
+/* ---- left marketing panel ---- */
+.login-aside { flex: 1 1 46%; max-width: 560px; display: flex; flex-direction: column;
+  justify-content: center; gap: 26px; padding: 48px 56px; color: #eaf2ff;
+  background: radial-gradient(120% 90% at 15% 10%, rgba(67,179,255,.28), transparent 55%),
+              linear-gradient(160deg, #0e1a2e 0%, #16294a 55%, #1d3a66 100%); }
+.aside-brand { text-align: left; margin-bottom: 0; }
+.aside-brand h1 { color: #fff; font-size: 26px; letter-spacing: .2px; }
+.aside-brand p { color: #a9c2e8; }
+.aside-brand .org-avatar { margin: 0 0 12px; box-shadow: 0 8px 22px rgba(67,179,255,.35); }
+.aside-tagline { margin: 0; font-size: 15.5px; line-height: 1.6; color: #c7d8f2; max-width: 42ch; }
+.login-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.login-features li { display: flex; align-items: center; gap: 12px; font-size: 14px; color: #dbe7fa; }
+.feat-ic { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14); font-size: 16px; }
+.aside-quote { font-size: 13.5px; line-height: 1.6; color: #b9cdea; border-left: 3px solid #43b3ff;
+  padding: 4px 0 4px 14px; max-width: 46ch; }
+.aside-quote span { display: block; margin-top: 6px; font-size: 12px; color: #8aa5cf; font-style: normal; }
+
+/* ---- right pane: card + footer ---- */
+.login-pane { flex: 1 1 54%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 18px; padding: 40px 24px; }
+.login-card { width: 100%; max-width: 400px; background: var(--login-card-bg); border-radius: 16px;
+  padding: 34px 32px 28px; box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.18);
+  border: 1px solid var(--login-divider); }
+.login-brand { text-align: center; margin-bottom: 20px; }
+.login-brand .org-avatar { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 12px;
   background: var(--login-accent); color: var(--login-fg); display: flex; align-items: center; justify-content: center; }
 .login-brand .org-avatar svg { width: 28px; height: 28px; }
 .login-brand h1 { font-size: 22px; margin: 0; color: var(--login-title); }
 .login-brand p { margin: 4px 0 0; font-size: 13px; color: var(--login-dim); }
-.login-card label { display: block; font-size: 12.5px; font-weight: 600; color: var(--login-label); margin: 12px 0 0; }
-.login-card input { display: block; width: 100%; margin-top: 5px; padding: 9px 11px;
+.login-card label { display: block; font-size: 12.5px; font-weight: 600; color: var(--login-label); margin: 14px 0 0; }
+.login-card input[type="text"], .login-card input[type="email"], .login-card input[type="password"] {
+  display: block; width: 100%; margin-top: 5px; padding: 10px 12px;
   border: 1px solid var(--field-border); border-radius: 9px; font-size: 14px; box-sizing: border-box;
-  background: var(--field-bg); color: var(--field-text); }
-.login-card input:focus { outline: 2px solid var(--login-accent); outline-offset: 0; border-color: transparent; }
+  background: var(--field-bg); color: var(--field-text); transition: border-color .15s, box-shadow .15s; }
+.login-card input:focus { outline: none; border-color: var(--login-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 22%, transparent); }
+.login-card input::placeholder { color: var(--login-faint); opacity: .8; }
+/* password row: label + forgot link share one line */
+.label-row { display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; }
+.label-row label { margin: 0; }
+.forgot-link { font-size: 12px; color: var(--login-link); text-decoration: none; }
+.forgot-link:hover { text-decoration: underline; }
 /* password field with show/hide eye toggle */
 .pw-wrap { position: relative; display: block; }
 .pw-wrap input { padding-right: 40px; }
-.pw-toggle { position: absolute; top: 50%; right: 7px; transform: translateY(-50%);
+.pw-toggle { position: absolute; top: calc(50% + 3px); right: 7px; transform: translateY(-50%);
   width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
   background: none; border: none; border-radius: 7px; cursor: pointer; color: var(--login-faint); padding: 0; }
 .pw-toggle:hover { color: var(--login-label); background: var(--login-hover); }
 .pw-toggle svg { width: 18px; height: 18px; }
-/* checkbox row on the signup card ("Start with sample data") */
+/* live password-strength meter (signup) */
+.pw-strength { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.pw-bar { flex: 1; height: 4px; border-radius: 4px; background: var(--login-divider); overflow: hidden; }
+.pw-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--login-faint);
+  transition: width .2s ease, background .2s ease; }
+.pw-bar i.weak { background: #e5484d; } .pw-bar i.fair { background: #f5a524; }
+.pw-bar i.good { background: #4cc38a; } .pw-bar i.strong { background: #30a46c; }
+.pw-strength em { font-style: normal; font-size: 11.5px; color: var(--login-faint); white-space: nowrap; }
+/* checkbox rows (sample data / remember me) */
 .check-row { display: flex !important; align-items: center; gap: 8px; flex-direction: row;
   font-size: 12.5px; font-weight: 500; color: var(--login-dim); margin-top: 14px; cursor: pointer; }
 .check-row input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--login-accent);
   transform: scale(1.15); cursor: pointer; }
-.btn-block { display: block; width: 100%; margin-top: 16px; padding: 10px; font-size: 14.5px; }
-.login-alt { margin-top: 14px; text-align: center; font-size: 13px; color: var(--login-dim); }
+.remember-row { margin-top: 12px; }
+.btn-block { display: block; width: 100%; margin-top: 18px; padding: 11px; font-size: 14.5px; }
+.login-alt { margin-top: 16px; text-align: center; font-size: 13px; color: var(--login-dim); }
 .link-btn { background: none; border: none; color: var(--login-link); font: inherit; font-weight: 600;
   cursor: pointer; padding: 0; text-decoration: underline; }
 .login-notice { background: var(--danger-tint); color: var(--danger-strong); border: 1px solid var(--danger-line);
-  border-radius: 9px; padding: 8px 12px; font-size: 13px; margin-bottom: 4px; }
+  border-radius: 9px; padding: 9px 12px; font-size: 13px; margin-bottom: 6px; }
 .login-hint { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--login-divider);
   font-size: 12px; color: var(--login-faint); text-align: center; line-height: 1.55; }
 .login-hint code { background: var(--login-code-bg); color: var(--login-code-text); padding: 1px 5px; border-radius: 5px; }
+.login-footer { font-size: 12px; color: var(--login-dim); text-align: center; }
+.login-foot-link { color: inherit; text-decoration: none; }
+.login-foot-link:hover { text-decoration: underline; color: var(--login-link); }
 #signup-form.hidden { display: none; }
+@media (max-width: 900px) {
+  .login-aside { display: none; }
+  .login-screen { align-items: center; padding: 24px; }
+  .login-pane { padding: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.show-login .login-card { animation: login-in .28s ease both; }
+  @keyframes login-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
 
 /* ================= PHASE 6: skeletons, error boundary, a11y, motion ================= */
 
